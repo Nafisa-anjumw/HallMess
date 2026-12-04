@@ -13,3 +13,8 @@ def test_rejects_bad_input(ctx, name, room, phone):
 def test_missing_member(ctx):
     with pytest.raises(NotFound):
         ctx.members.get(99)
+def test_delete_member(ctx):
+    mid = ctx.members.add("Rafi", "B-1", "01712345678")
+    ctx.members.delete(mid)
+    with pytest.raises(NotFound):
+        ctx.members.get(mid)
