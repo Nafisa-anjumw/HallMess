@@ -20,3 +20,7 @@ class MemberService:
 
     def all(self):
         return self.db.query("SELECT * FROM members ORDER BY id")
+
+    def delete(self, member_id):
+        self.get(member_id)
+        self.db.execute("DELETE FROM members WHERE id=?", (member_id,))
