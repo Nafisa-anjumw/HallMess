@@ -30,3 +30,6 @@ def test_set_stock_upsert_and_validation(ctx):
     assert ctx.db.query("SELECT qty FROM stock WHERE item='oil'")[0]["qty"] == 8
     with pytest.raises(Invalid):
         ctx.bazaar.set_stock("oil", -1, 0)
+def test_rejects_unknown_category(ctx):
+    with pytest.raises(Invalid):
+        ctx.bazaar.add_expense(date(2026, 11, 2), "rice", 100, "banana")
