@@ -1,0 +1,43 @@
+digraph G {
+  rankdir=BT; fontname="Helvetica"; nodesep=0.35; ranksep=0.7; dpi=150;
+  node [shape=record, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#FFFFFF"];
+  edge [fontname="Helvetica", fontsize=9];
+
+  RateStrategy [label="{«abstract»\nRateStrategy|+ compute(total, counts)}", fillcolor="#E3F2FD"];
+  UniformRate [label="{UniformRate|}", fillcolor="#E3F2FD"];
+  FixedPlusVariable [label="{FixedPlusVariable|- fixed_fraction|}", fillcolor="#E3F2FD"];
+  Subsidized [label="{Subsidized|- subsidy|}", fillcolor="#E3F2FD"];
+  UniformRate -> RateStrategy [arrowhead=empty]; FixedPlusVariable -> RateStrategy [arrowhead=empty]; Subsidized -> RateStrategy [arrowhead=empty];
+
+  PaymentGateway [label="{«abstract»\nPaymentGateway|+ charge(phone, amount)}", fillcolor="#E8F5E9"];
+  BkashAdapter [label="{BkashAdapter|- client|+ charge()}", fillcolor="#E8F5E9"];
+  NagadAdapter [label="{NagadAdapter|- client|+ charge()}", fillcolor="#E8F5E9"];
+  DemoBkashClient [label="{DemoBkashClient|+ create_payment()}", fillcolor="#F1F8E9"];
+  DemoNagadClient [label="{DemoNagadClient|+ initiate()}", fillcolor="#F1F8E9"];
+  BkashAdapter -> PaymentGateway [arrowhead=empty]; NagadAdapter -> PaymentGateway [arrowhead=empty];
+  BkashAdapter -> DemoBkashClient [arrowhead=odiamond, label="wraps"]; NagadAdapter -> DemoNagadClient [arrowhead=odiamond, label="wraps"];
+
+  Notification [label="{«abstract»\nNotification|+ send(to, message)}", fillcolor="#FFF3E0"];
+  InAppNotification [label="{InAppNotification|- db|+ send()}", fillcolor="#FFF3E0"];
+  SmsNotification [label="{SmsNotification|- sender|+ send()}", fillcolor="#FFF3E0"];
+  NotificationFactory [label="{NotificationFactory|+ create(channel, **deps)}", fillcolor="#FFF3E0"];
+  InAppNotification -> Notification [arrowhead=empty]; SmsNotification -> Notification [arrowhead=empty];
+  NotificationFactory -> Notification [style=dashed, arrowhead=open, label="creates"];
+
+  EventBus [label="{EventBus|+ subscribe(event, handler)\l+ publish(event, payload)\l}", fillcolor="#FCE4EC"];
+
+  Database [label="{Database|+ execute(sql)\l+ query(sql)\l}", fillcolor="#EEEEEE"];
+  MemberService [label="{MemberService|+ add()\l+ get()\l+ all()\l}"];
+  MealService [label="{MealService|- cutoff_hours\l+ turn_off()\l+ turn_on()\l+ count()\l}"];
+  BazaarService [label="{BazaarService|+ add_expense()\l+ total()\l+ set_stock()\l+ use_stock()\l}"];
+  BillingService [label="{BillingService|+ generate(y, m, strategy)\l+ get()\l+ pay(id, y, m, gateway)\l}"];
+  NoticeService [label="{NoticeService|+ post()\l+ all()\l}"];
+
+  BillingService -> RateStrategy [style=dashed, arrowhead=open, label="uses"];
+  BillingService -> PaymentGateway [style=dashed, arrowhead=open, label="uses"];
+  BillingService -> MealService; BillingService -> BazaarService; BillingService -> MemberService;
+  MealService -> MemberService;
+  BillingService -> EventBus [label="publishes"]; BazaarService -> EventBus [label="publishes"]; MealService -> EventBus [label="publishes"];
+  EventBus -> NotificationFactory [style=dashed, arrowhead=open, label="subscribers\ncreated via"];
+  MemberService -> Database; MealService -> Database; BazaarService -> Database; BillingService -> Database; NoticeService -> Database;
+}

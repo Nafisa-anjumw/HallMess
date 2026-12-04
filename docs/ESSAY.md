@@ -1,0 +1,17 @@
+# Reflection Essay - HallMess
+
+I chose to build HallMess because I live in a university hall and see how much time the mess manager loses reconciling meal registers. The technical decision I am proudest of was not a feature but a tool: I picked OpenAPI-based fuzz testing with Schemathesis as my self-directed learning topic. The sessional had taught me unit testing, mocks and Selenium, but all of those test what I already imagined could go wrong. I wanted something that would test what I had not imagined.
+
+I compared it with Postman/Newman and with using Swagger UI only for documentation. Postman needs every test case written by hand, so it would only reproduce my own assumptions. Swagger UI documents the API but never attacks it. Because FastAPI generates the OpenAPI specification automatically, Schemathesis could generate over a thousand requests with no extra work from me. That cost-benefit made the decision easy.
+
+The result surprised me. My code had 100% line coverage and 43 passing tests, yet the first fuzz run reported 36 failures. Requests with a member id larger than SQLite's 64-bit integer returned HTTP 500. A month value of zero crashed the standard `calendar` module. Worst, a JSON `false` was quietly accepted as a stock quantity of 0.0 because Pydantic coerces types by default. Coverage told me every line had run; it never told me every kind of input had been tried. That distinction is the most important lesson of this project.
+
+The main challenge was interpreting failures. Schemathesis codes such as ST201 and ST202 were unfamiliar, and at first I could not tell real bugs from expected business rejections, for example a phone number that is schema-valid but rejected by my 11-digit rule. I solved this by tightening the schema itself with a regex, so the specification and the code agreed, and by reading `st explain` for each code. A second challenge was CI: the fuzz job failed because the server had not started yet, and I fixed it by waiting before the run.
+
+I evaluated my resources honestly. The official documentation was the most reliable but assumes you already know the vocabulary. An AI assistant helped me scaffold the first run quickly, but it gave me command-line options from an older version, so I learned to verify with `--help` instead of trusting it. Video tutorials were mostly outdated. My rule now is: use AI to move fast, use official docs to be correct, and run the code to be sure.
+
+The design patterns also taught me something about change. When I added the Nagad option, I wrote one adapter class and registered it; nothing in the billing code moved. When the hall wanted a subsidy rule, I added one Strategy class. Those moments showed me why patterns exist, far better than the lecture did.
+
+For my next skill, I plan to learn Docker and containerised deployment. This project runs only on my laptop and in GitHub Actions, and I could not confidently say it runs "anywhere". Within the next month I will containerise HallMess, run the Schemathesis job against the container in CI, and then explore load testing with Locust to check my performance requirement of 100 ms per call, which I have so far only assumed. I will measure success by whether a classmate can start the whole system with a single `docker compose up`.
+
+Looking back, the project changed how I define "tested". It no longer means that my tests pass; it means I have actively tried to break the software with inputs I did not choose.

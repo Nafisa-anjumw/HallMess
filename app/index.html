@@ -1,0 +1,109 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>HallMess</title>
+<style>
+:root{--bg:#f4f6ff;--card:#fff;--ink:#1d2340;--mut:#6b7190;--line:#e3e6f5;--c1:#5b5bf0;--c2:#12b5a6;--c3:#ff8a3d;--c4:#ec4899;--c5:#22a06b;--c6:#ef4444}
+@media(prefers-color-scheme:dark){:root{--bg:#12142a;--card:#1c1f3a;--ink:#eceefb;--mut:#9aa0c7;--line:#2c3058}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--c1),var(--c2));color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:26px}header small{opacity:.85;display:block}
+.period input{width:80px;padding:6px;border-radius:8px;border:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0}
+nav button{border:0;padding:8px 14px;border-radius:20px;background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+nav button.on{background:var(--c1);color:#fff}
+main{padding:20px 24px;max-width:1100px;margin:auto}section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px}
+.stat{border-radius:14px;padding:16px;color:#fff;box-shadow:0 4px 14px #0002}.stat b{font-size:28px;display:block}
+.s1{background:linear-gradient(135deg,#5b5bf0,#7c83ff)}.s2{background:linear-gradient(135deg,#12b5a6,#46d6c8)}.s3{background:linear-gradient(135deg,#ff8a3d,#ffb36b)}
+.s4{background:linear-gradient(135deg,#ec4899,#f48fc3)}.s5{background:linear-gradient(135deg,#22a06b,#5cc795)}.s6{background:linear-gradient(135deg,#ef4444,#f98a8a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h3{margin:0 0 10px}
+form,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{border:0;padding:8px 14px;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;background:var(--c1)}
+.btn.g{background:var(--c5)}.btn.o{background:var(--c3)}.btn.r{background:var(--c6)}.btn.t{background:var(--c2)}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mut);font-size:12px;text-transform:uppercase}td,th{padding:8px;border-bottom:1px solid var(--line)}
+.badge{padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700;color:#fff}.ok{background:var(--c5)}.low{background:var(--c6)}.due{background:var(--c3)}.chip{background:var(--c4)}
+ul{list-style:none;padding:0;margin:0}#members li{padding:8px 0;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0}.bar i{display:block;height:16px;border-radius:8px}.bar span{min-width:90px}
+#msg{min-height:22px;font-weight:600}#toast{position:fixed;bottom:16px;right:16px;padding:10px 16px;border-radius:10px;color:#fff;display:none}
+.notice{border-left:5px solid var(--c1);padding:6px 12px;margin:8px 0;background:var(--bg);border-radius:6px}.notice.in_app{border-color:var(--c2)}
+</style></head><body>
+<header><div><h1>HallMess</h1><small>Hostel dining &amp; mess manager</small></div>
+<div class=period>Month <input id=year type=number value=2026> <input id=month type=number min=1 max=12 value=12></div></header>
+<nav id=tabs></nav>
+<main>
+<section id=t-dash><div class=grid id=stats></div><div class=card><h3>Expenses by category</h3><div id=chart>No expenses yet.</div></div></section>
+
+<section id=t-members><div class=card><h3>Add member</h3>
+<div class=row><input id=name placeholder=Name><input id=room placeholder=Room><input id=phone placeholder="Phone (11 digits)"><button id=add class=btn>Add member</button></div>
+<p id=msg></p></div><div class=card><h3>Members</h3><ul id=members></ul></div></section>
+
+<section id=t-meals><div class=card><h3>Turn a meal on/off <small>(closes 6 h before serving)</small></h3>
+<div class=row><select id=mMember></select><input id=mDay type=date><select id=mSlot><option>lunch<option>dinner</select>
+<button class="btn o" id=mOff>Meal OFF</button><button class="btn g" id=mOn>Meal ON</button></div></div>
+<div class=card><h3>Meals switched off this month</h3><div id=offList>Pick a member.</div></div></section>
+
+<section id=t-bazaar><div class=card><h3>Add expense</h3><div class=row><input id=eDay type=date><input id=eItem placeholder=Item>
+<input id=eAmt type=number placeholder="Amount (BDT)"><select id=eCat><option>grocery<option>gas<option>salary<option>other</select><button class="btn t" id=eAdd>Add</button></div>
+<table><thead><tr><th>Date<th>Item<th>Category<th>Amount</thead><tbody id=exp></tbody></table></div>
+<div class=card><h3>Kitchen stock</h3><div class=row><input id=sItem placeholder=Item><input id=sQty type=number placeholder=Qty><input id=sThr type=number placeholder="Alert at"><button class="btn t" id=sSet>Save stock</button></div>
+<table><thead><tr><th>Item<th>Qty<th>Alert at<th>Status<th></thead><tbody id=stock></tbody></table></div></section>
+
+<section id=t-bill><div class=card><h3>Generate monthly bills</h3><div class=row>
+<select id=strat><option value=uniform>Uniform rate<option value=fixed_plus_variable>Fixed + per meal<option value=subsidized>Subsidised</select>
+<button class=btn id=gen>Generate</button><select id=gate><option value=bkash>bKash<option value=nagad>Nagad</select></div></div>
+<div class=card><table><thead><tr><th>Member<th>Room<th>Bill<th>Paid<th>Status<th></thead><tbody id=bills></tbody></table></div></section>
+
+<section id=t-notice><div class=card><h3>Post notice</h3><div class=row><input id=nTitle placeholder=Title><input id=nBody placeholder=Message size=40><button id=nPost class="btn o">Post</button></div></div>
+<div id=notices></div></section>
+</main><div id=toast></div>
+<script>
+const $=id=>document.getElementById(id);               // never use bare `name`: it is window.name
+const Y=()=>+$('year').value, M=()=>+$('month').value, q=()=>`year=${Y()}&month=${M()}`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t,ok=true){const e=$('toast');e.textContent=t;e.style.background=ok?'#22a06b':'#ef4444';e.style.display='block';setTimeout(()=>e.style.display='none',3200)}
+async function api(path,method='GET',body){
+  const r=await fetch(path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const x=d.detail;throw new Error(Array.isArray(x)?x.map(e=>e.loc.slice(1).join('.')+' - '+e.msg).join('; '):(x||'Request failed'))}
+  return d}
+async function act(fn,okMsg){try{await fn();if(okMsg)toast(okMsg)}catch(e){toast(e.message,false)}}
+const tabs=[['dash','Dashboard'],['members','Members'],['meals','Meals'],['bazaar','Bazaar & Stock'],['bill','Billing'],['notice','Notices']];
+$('tabs').innerHTML=tabs.map(t=>`<button data-t=${t[0]}>${t[1]}</button>`).join('');
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;show(t)};
+function show(t){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));refresh()}
+let people=[];
+async function loadMembers(){people=await api('/members');
+  $('members').innerHTML=people.map(m=>`<li>${esc(m.name)} - Room ${esc(m.room)} <span class="badge chip">${esc(m.phone)}</span></li>`).join('')||'<li>No members yet.</li>';
+  const keep=$('mMember').value;$('mMember').innerHTML=people.map(m=>`<option value=${m.id}>${esc(m.name)}</option>`).join('');if(keep)$('mMember').value=keep}
+async function loadDash(){const s=await api('/stats?'+q());const c=[['s1','Members',s.members],['s2','Expenses (BDT)',s.expenses],['s3','Meals this month',s.meals],
+  ['s4','Low-stock items',s.low_stock],['s5','Billed (BDT)',s.billed],['s6','Collected (BDT)',s.collected]];
+  $('stats').innerHTML=c.map(x=>`<div class="stat ${x[0]}"><b>${x[2]}</b>${x[1]}</div>`).join('');
+  const ex=await api('/expenses?'+q()),by={};ex.forEach(e=>by[e.category]=(by[e.category]||0)+e.amount);
+  const mx=Math.max(1,...Object.values(by)),col=['#5b5bf0','#12b5a6','#ff8a3d','#ec4899'];
+  $('chart').innerHTML=Object.keys(by).map((k,i)=>`<div class=bar><span>${esc(k)}</span><i style="width:${by[k]/mx*70}%;background:${col[i%4]}"></i><b>${by[k]}</b></div>`).join('')||'No expenses yet.'}
+async function loadBazaar(){const ex=await api('/expenses?'+q());
+  $('exp').innerHTML=ex.map(e=>`<tr><td>${e.day}<td>${esc(e.item)}<td>${esc(e.category)}<td>${e.amount}`).join('')||'<tr><td colspan=4>No expenses this month.';
+  const st=await api('/stock');$('stock').innerHTML=st.map(x=>`<tr><td>${esc(x.item)}<td>${x.qty}<td>${x.threshold}<td><span class="badge ${x.low?'low':'ok'}">${x.low?'LOW':'OK'}</span><td><button class="btn o" data-use="${esc(x.item)}">Use 1</button>`).join('')||'<tr><td colspan=5>No stock items.'}
+async function loadBills(){const b=await api('/monthly-bills/'+Y()+'/'+M());
+  $('bills').innerHTML=b.map(x=>`<tr><td>${esc(x.name)}<td>${esc(x.room)}<td>${x.amount}<td>${x.paid}<td><span class="badge ${x.settled?'ok':'due'}">${x.settled?'PAID':'DUE'}</span><td>${x.settled?'':`<button class="btn g" data-pay=${x.member_id}>Pay</button>`}`).join('')||'<tr><td colspan=6>No bills generated for this month.'}
+async function loadNotices(){const n=await api('/notices');
+  $('notices').innerHTML=n.map(x=>`<div class="notice ${x.channel}"><b>${esc(x.title)}</b> <span class="badge chip">${x.channel}</span><br>${esc(x.body)}</div>`).join('')||'No notices.'}
+async function loadOff(){const id=$('mMember').value;if(!id){return}
+  const o=await api(`/meals/off/${id}?`+q());$('offList').innerHTML=o.map(x=>`<span class="badge chip">${x.day} ${x.slot}</span> `).join('')||'All meals are ON.'}
+function refresh(){act(async()=>{await loadMembers();const t=document.querySelector('section.on').id;
+  if(t==='t-dash')await loadDash();if(t==='t-bazaar')await loadBazaar();if(t==='t-bill')await loadBills();if(t==='t-notice')await loadNotices();if(t==='t-meals')await loadOff()})}
+$('add').onclick=async()=>{try{await api('/members','POST',{name:$('name').value,room:$('room').value,phone:$('phone').value});
+  $('msg').textContent='Added';['name','room','phone'].forEach(i=>$(i).value='')}catch(e){$('msg').textContent='Error: '+e.message}loadMembers()};
+const meal=u=>act(async()=>{await api(u,'POST',{member_id:+$('mMember').value,day:$('mDay').value,slot:$('mSlot').value});await loadOff()},'Saved');
+$('mOff').onclick=()=>meal('/meals/off');$('mOn').onclick=()=>meal('/meals/on');$('mMember').onchange=loadOff;
+$('eAdd').onclick=()=>act(async()=>{await api('/expenses','POST',{day:$('eDay').value,item:$('eItem').value,amount:+$('eAmt').value,category:$('eCat').value});await loadBazaar()},'Expense added');
+$('sSet').onclick=()=>act(async()=>{await api('/stock','PUT',{item:$('sItem').value,qty:+$('sQty').value,threshold:+$('sThr').value});await loadBazaar()},'Stock saved');
+$('stock').onclick=e=>{const i=e.target.dataset.use;if(i)act(async()=>{await api('/stock/use','POST',{item:i,qty:1});await loadBazaar()},'Used 1 '+i)};
+$('gen').onclick=()=>act(async()=>{await api('/bills/generate','POST',{year:Y(),month:M(),strategy:$('strat').value});await loadBills()},'Bills generated');
+$('bills').onclick=e=>{const id=e.target.dataset.pay;if(id)act(async()=>{await api('/bills/pay','POST',{member_id:+id,year:Y(),month:M(),gateway:$('gate').value});await loadBills()},'Payment received')};
+$('nPost').onclick=()=>act(async()=>{await api('/notices','POST',{title:$('nTitle').value,body:$('nBody').value});await loadNotices()},'Notice posted');
+$('year').onchange=$('month').onchange=refresh;
+const today=new Date().toISOString().slice(0,10);$('mDay').value=$('eDay').value=today;
+show('members');
+</script></body></html>
