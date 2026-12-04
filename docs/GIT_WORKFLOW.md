@@ -1,3 +1,5 @@
+# Git Workflow - Version B
+
 # Git workflow - do these yourself so the history is genuinely yours
 
 ## Setup
