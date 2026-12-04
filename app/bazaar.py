@@ -1,5 +1,8 @@
 from app.errors import Invalid, NotFound
 
+ALLOWED_CATEGORIES = ("grocery", "gas", "salary", "other")
+
+
 class BazaarService:
     """Daily market expenses and kitchen stock."""
     def __init__(self, db, bus):
@@ -8,6 +11,8 @@ class BazaarService:
     def add_expense(self, day, item, amount, category="grocery"):
         if amount <= 0:
             raise Invalid("amount must be positive")
+        if category not in ALLOWED_CATEGORIES:
+            raise Invalid("category must be one of: " + ", ".join(ALLOWED_CATEGORIES))
         return self.db.execute("INSERT INTO expenses(day,item,amount,category) VALUES(?,?,?,?)",
                                (day.isoformat(), item, amount, category)).lastrowid
 
