@@ -1,4 +1,4 @@
-# Git Workflow - Version B
+# Git Workflow - Version A
 
 # Git workflow - do these yourself so the history is genuinely yours
 
